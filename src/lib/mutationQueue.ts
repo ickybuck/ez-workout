@@ -92,6 +92,11 @@ export const MAX_ATTEMPTS = 5;
 export function createMutationQueue(deps: QueueDeps) {
   let pending: QueuedMutation[] = deps.load();
   let flushing = false;
+  // Set when something is enqueued mid-flush. The running pass iterates a
+  // snapshot taken when it started, so without this a write queued during a
+  // flush (ending the workout while the last set's write is still in flight)
+  // sat in the queue until something else happened to trigger a flush.
+  let rerun = false;
   const listeners = new Set<() => void>();
 
   const persist = () => {
@@ -113,8 +118,13 @@ export function createMutationQueue(deps: QueueDeps) {
    * block everything behind it.
    */
   async function flush(): Promise<void> {
-    if (flushing || !deps.isOnline() || pending.length === 0) return;
+    if (flushing) {
+      rerun = true;
+      return;
+    }
+    if (!deps.isOnline() || pending.length === 0) return;
     flushing = true;
+    rerun = false;
 
     try {
       for (const entry of inFlushOrder(pending)) {
@@ -140,6 +150,11 @@ export function createMutationQueue(deps: QueueDeps) {
       }
     } finally {
       flushing = false;
+    }
+
+    if (rerun) {
+      rerun = false;
+      await flush();
     }
   }
 

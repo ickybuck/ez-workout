@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { Clock, Trash2, ArrowDownUp, ChevronDown, ChevronUp, Dumbbell, History as HistoryIcon} from 'lucide-react';
 import EmptyState from '../components/EmptyState';
@@ -9,6 +9,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useWeightUnit } from '../hooks/useWeightUnit';
 import VolumeGraph, { VolumePoint } from '../components/workout/VolumeGraph';
 import ConsistencyTracker from '../components/workout/ConsistencyTracker';
+import { usePendingSync } from '../hooks/usePendingSync';
+import { workoutQueue } from '../lib/workoutSync';
+import { invalidateWorkoutHistory } from '../hooks/useWorkoutHistory';
+
+/** How often to retry queued writes while History is waiting on them. */
+const RETRY_MS = 4000;
 
 interface WorkoutHistory {
   id: string;
@@ -62,12 +68,35 @@ const History: React.FC = () => {
     goal_weekday_start: 0,
   });
 
+  // Ending a workout queues its final write and comes straight here, so the
+  // first load usually runs before that write lands and the workout just
+  // finished is missing. Show a placeholder while writes are pending, keep
+  // nudging the queue, and reload the moment it drains.
+  const pendingSync = usePendingSync();
+  const hadPending = useRef(pendingSync > 0);
+
   useEffect(() => {
     if (user) {
       loadWorkoutHistory();
       loadUserSettings();
     }
   }, [user]);
+
+  useEffect(() => {
+    if (pendingSync > 0) {
+      hadPending.current = true;
+      // A write that failed while online otherwise waits for the next
+      // enqueue or 'online' event, neither of which happens on this page.
+      const timer = window.setInterval(() => void workoutQueue.flush(), RETRY_MS);
+      return () => window.clearInterval(timer);
+    }
+    if (hadPending.current && user) {
+      hadPending.current = false;
+      // Insights keeps its own page-lifetime cache; it is stale too.
+      invalidateWorkoutHistory();
+      loadWorkoutHistory();
+    }
+  }, [pendingSync, user]);
 
   const loadUserSettings = async () => {
     if (!user) return;
@@ -258,7 +287,21 @@ const History: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            {workouts.length === 0 ? (
+            {pendingSync > 0 && (
+              <div
+                className="border border-dashed rounded-lg p-3 flex items-center gap-3 text-sm text-content-muted"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-accent shrink-0"></div>
+                <span>
+                  {typeof navigator !== 'undefined' && navigator.onLine === false
+                    ? 'Your latest workout is saved on this device and will appear here once you are back online.'
+                    : 'Saving your latest workout…'}
+                </span>
+              </div>
+            )}
+            {workouts.length === 0 && pendingSync === 0 ? (
               <EmptyState
                 icon={HistoryIcon}
                 title="Nothing logged yet"

@@ -176,6 +176,32 @@ describe('retry and failure', () => {
     expect(h.abandoned.map((m) => m.rowId)).toEqual(['log-1']);
   });
 
+  it('sends a write queued while a flush is already running', async () => {
+    let release!: () => void;
+    const executed: string[] = [];
+    let first = true;
+    const queue = createMutationQueue({
+      execute: async (m) => {
+        if (first) {
+          first = false;
+          await new Promise<void>((r) => (release = r));
+        }
+        executed.push(m.rowId);
+      },
+      load: () => [],
+      save: () => {},
+      now: () => Date.now(),
+      isOnline: () => true,
+    });
+
+    queue.enqueue(set('log-1', { completed: true }));
+    // Ending the workout while the last set's write is still in flight.
+    queue.enqueue({ table: 'workouts', rowId: 'w-1', values: { end_time: 'x' } });
+    release();
+    await vi.waitFor(() => expect(queue.size()).toBe(0));
+    expect(executed).toEqual(['log-1', 'w-1']);
+  });
+
   it('does not flush concurrently', async () => {
     const h = harness({ online: true });
     h.queue.enqueue(set('log-1', { completed: true }));
