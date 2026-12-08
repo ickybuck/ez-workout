@@ -36,6 +36,7 @@ import { planSet, performedFrom } from './planSet';
 import { planLogWrite } from './planLogWrite';
 import { fail, guard, renderTemplate, text } from './toolResult';
 import { registerEditTools } from './editTools';
+import { workoutDay } from './workoutDay';
 import type { Ctx } from './context';
 import {
   exerciseHistory,
@@ -139,7 +140,7 @@ export function registerTools(server: McpServer, ctx: Ctx): void {
         const how = match.kind === 'exact' ? '' : ` (matched on ${match.kind})`;
         const body = history
           .map((session) => {
-            const when = session.workout.start_time?.slice(0, 10) ?? 'undated';
+            const when = workoutDay(session.workout.start_time);
             return `${when}  ${describeSets(session.sets, unit)}`;
           })
           .join('\n');
@@ -194,7 +195,7 @@ export function registerTools(server: McpServer, ctx: Ctx): void {
         });
 
         return text(
-          [`${last.name} - ${last.start_time?.slice(0, 10) ?? 'undated'}`, ...lines].join('\n'),
+          [`${last.name} - ${workoutDay(last.start_time)}`, ...lines].join('\n'),
         );
       }),
   );
