@@ -23,8 +23,11 @@ services:
       - .env
     environment:
       PORT: '3000'
-      # Times the tools say out loud ("last edited ... 10:38 PM") are local times.
-      TZ: America/Edmonton
+      # Times the tools say out loud ("last edited ... 10:38 PM") and the day a
+      # workout is listed under are local times. Eric's local time is UTC-6 all
+      # year: America/Regina, which is UTC-6 under every tzdata version
+      # (America/Edmonton is UTC-6 only from tzdata 2026e/f on).
+      TZ: America/Regina
     networks:
       - cloudflared
     healthcheck:
