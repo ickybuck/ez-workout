@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ActiveWorkout } from '../types/workout';
+import { workoutElapsedSeconds } from '../lib/workoutStart';
 
 interface ActiveWorkoutStore {
   workout: ActiveWorkout | null;
@@ -44,9 +45,7 @@ export const useActiveWorkout = () => {
 
   const getWorkoutDuration = () => {
     if (!workout) return 0;
-    const start = new Date(workout.start_time).getTime();
-    const end = workout.end_time ? new Date(workout.end_time).getTime() : Date.now();
-    return Math.floor((end - start) / 1000);
+    return workoutElapsedSeconds(workout, Date.now());
   };
 
   return {

@@ -10,6 +10,7 @@ import { usePendingSync } from '../hooks/usePendingSync';
 import type { SetOutcomeInput } from '../lib/stopReason';
 import { runIndexes, normalise } from '../lib/supersets';
 import { restDurationFor, DEFAULT_REST, DEFAULT_EXTENDED_REST } from '../lib/restTimer';
+import { startTimeForFirstSet } from '../lib/workoutStart';
 import { useCleanStalls } from '../hooks/useCleanStalls';
 import { ActiveWorkout as ActiveWorkoutType } from '../types/workout';
 import WorkoutTimer from '../components/workout/WorkoutTimer';
@@ -375,6 +376,19 @@ const ActiveWorkout: React.FC = () => {
       // order — await, then update — dropped the set entirely when the
       // request failed. The queue is durable across reloads and retries on
       // reconnect; exercise_logs.id is the idempotency key.
+      // The first ticked set is when the workout really began (EZ-58): the
+      // clock moves to two minutes before it, so time spent with the workout
+      // open before training is not recorded as training.
+      const completedAt = new Date();
+      const firstSetStart = startTimeForFirstSet(workout, completedAt);
+      if (firstSetStart) {
+        workoutQueue.enqueue({
+          table: 'workouts',
+          rowId: workout.id,
+          values: { start_time: firstSetStart, updated_at: completedAt.toISOString() },
+        });
+      }
+
       workoutQueue.enqueue({
         table: 'exercise_logs',
         rowId: logId,
@@ -390,6 +404,7 @@ const ActiveWorkout: React.FC = () => {
 
       const updatedWorkout = {
         ...workout,
+        ...(firstSetStart ? { start_time: firstSetStart } : {}),
         exercises: workout.exercises.map(ex => ({
           ...ex,
           logs: ex.logs.map(log =>
