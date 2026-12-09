@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { LineChart, TrendingUp } from 'lucide-react';
 import { useWeightUnit } from '../../hooks/useWeightUnit';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
+import { localDay, dayLabelDate } from '../../lib/localDay';
 import { calculateWorkoutVolume } from '../../lib/volumeUtils';
 
 interface ProgressChartProps {
@@ -23,7 +24,7 @@ const ProgressChart: React.FC<ProgressChartProps> = ({ timeRange }) => {
 
     workouts.forEach((workout) => {
       if (!workout.start_time) return;
-      const date = new Date(workout.start_time).toISOString().split('T')[0];
+      const date = localDay(workout.start_time);
 
       if (!groupedData[date]) {
         groupedData[date] = { volume: 0, count: 0 };
@@ -110,13 +111,13 @@ const ProgressChart: React.FC<ProgressChartProps> = ({ timeRange }) => {
                   style={{ height: `${heightPx}px` }}
                 >
                   <div className="opacity-0 group-hover:opacity-100 absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-surface-inverse text-content-on-inverse text-xs rounded py-1 px-2 whitespace-nowrap pointer-events-none z-10">
-                    <div className="font-semibold">{new Date(point.date).toLocaleDateString()}</div>
+                    <div className="font-semibold">{dayLabelDate(point.date).toLocaleDateString()}</div>
                     <div>Volume: {Math.round(convertWeight(point.volume)).toLocaleString()} {unit}</div>
                     <div>Workouts: {point.workouts}</div>
                   </div>
                 </div>
                 <div className="text-[9px] text-content-subtle mt-1 absolute" style={{ bottom: '-20px' }}>
-                  {new Date(point.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })}
+                  {dayLabelDate(point.date).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })}
                 </div>
               </div>
             );
@@ -125,8 +126,8 @@ const ProgressChart: React.FC<ProgressChartProps> = ({ timeRange }) => {
       </div>
 
       <div className="mt-2 flex justify-between text-xs text-content-subtle">
-        <span>{new Date(data[0].date).toLocaleDateString()}</span>
-        <span>{new Date(data[data.length - 1].date).toLocaleDateString()}</span>
+        <span>{dayLabelDate(data[0].date).toLocaleDateString()}</span>
+        <span>{dayLabelDate(data[data.length - 1].date).toLocaleDateString()}</span>
       </div>
     </div>
   );

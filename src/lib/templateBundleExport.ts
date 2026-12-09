@@ -9,6 +9,7 @@
 import { supabase } from './supabase';
 import { fetchAllPages, type Page } from './paging';
 import { normalise } from './supersets';
+import { localDay } from './localDay';
 import { fromKg, type WeightUnit } from './weight';
 import {
   BUNDLE_SCHEMA_VERSION,
@@ -211,7 +212,7 @@ export function summarisePerformance(
 
     const weight = row.weight ?? 0;
     const reps = row.reps ?? 0;
-    const day = (row.created_at ?? '').slice(0, 10);
+    const day = localDay(row.created_at);
 
     const entry = byExercise.get(name) ?? {
       sessions: new Set<string>(),

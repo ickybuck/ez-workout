@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { localDay, localToday, localDayStart, localDayEnd } from './localDay';
 
 export interface ExportSet {
   set_number: number;
@@ -51,8 +52,8 @@ export async function getWorkoutCount(
     .eq('user_id', userId)
     .not('end_time', 'is', null);
 
-  if (startDate) query = query.gte('start_time', startDate);
-  if (endDate) query = query.lte('start_time', endDate + 'T23:59:59Z');
+  if (startDate) query = query.gte('start_time', localDayStart(startDate));
+  if (endDate) query = query.lte('start_time', localDayEnd(endDate));
 
   const { data, count, error } = await query.order('start_time', { ascending: true });
 
@@ -97,8 +98,8 @@ export async function fetchWorkoutsForExport(
     .eq('user_id', userId)
     .not('end_time', 'is', null);
 
-  if (startDate) workoutQuery = workoutQuery.gte('start_time', startDate);
-  if (endDate) workoutQuery = workoutQuery.lte('start_time', endDate + 'T23:59:59Z');
+  if (startDate) workoutQuery = workoutQuery.gte('start_time', localDayStart(startDate));
+  if (endDate) workoutQuery = workoutQuery.lte('start_time', localDayEnd(endDate));
 
   const { data, error } = await workoutQuery.order('start_time', { ascending: false });
 
@@ -136,7 +137,7 @@ export async function fetchWorkoutsForExport(
     return {
       id: w.id,
       name: w.name,
-      date: startTime.toISOString().split('T')[0],
+      date: localDay(startTime),
       start_time: w.start_time,
       end_time: w.end_time,
       duration_minutes: durationMinutes,
@@ -242,7 +243,7 @@ function csvEscape(value: string): string {
 }
 
 function formatDateForFilename(): string {
-  return new Date().toISOString().split('T')[0];
+  return localToday();
 }
 
 function triggerDownload(blob: Blob, filename: string): void {

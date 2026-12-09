@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { useWeightUnit } from '../../hooks/useWeightUnit';
+import { localToday } from '../../lib/localDay';
 import { buildBundle } from '../../lib/templateBundleExport';
 import { buildInstructionDocument } from '../../lib/templateInstructions';
 import { formatIssueReport, parseBundle, type ValidationIssue } from '../../lib/templateBundle';
@@ -39,7 +40,7 @@ function download(content: string, filename: string, type: string): void {
   URL.revokeObjectURL(url);
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 
 /**
  * Rebuilding templates by conversation.
