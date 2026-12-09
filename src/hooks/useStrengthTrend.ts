@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { localDay } from '../lib/localDay';
 import { fetchAllPages, type Page } from '../lib/paging';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -120,7 +121,7 @@ export function useStrengthTrend(timeRange: '30' | '90' | '180' | 'all') {
         const workout = row.workout_exercise?.workout;
         if (!exercise || !workout || workout.user_id !== user.id || !workout.end_time) continue;
 
-        const date = (workout.start_time ?? '').slice(0, 10);
+        const date = localDay(workout.start_time);
         if (!date) continue;
 
         const entry = byExercise.get(exercise.id) ?? { name: exercise.name, sessions: new Map() };

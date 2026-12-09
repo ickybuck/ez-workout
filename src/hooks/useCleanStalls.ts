@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { localDay } from '../lib/localDay';
 import { fetchAllPages, type Page } from '../lib/paging';
 import { detectCleanStall, type CleanStall, type ExerciseSession } from '../lib/cleanStall';
 
@@ -81,7 +82,7 @@ export function useCleanStalls(exerciseIds: string[], userId: string | undefined
         if (!exerciseId || !exerciseIds.includes(exerciseId)) continue;
         if (!workout || workout.user_id !== userId || !workout.end_time) continue;
 
-        const date = (workout.start_time ?? '').slice(0, 10);
+        const date = localDay(workout.start_time);
         if (!date) continue;
 
         const sessions = byExercise.get(exerciseId) ?? new Map<string, ExerciseSession>();

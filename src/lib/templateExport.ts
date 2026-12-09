@@ -1,4 +1,5 @@
 import { WorkoutTemplate } from '../types/template';
+import { localToday } from './localDay';
 
 export interface TemplateExportEnvelope {
   schema_version: string;
@@ -62,7 +63,7 @@ function csvEscape(value: string | null | undefined): string {
 }
 
 function formatDate(): string {
-  return new Date().toISOString().split('T')[0];
+  return localToday();
 }
 
 export function exportTemplatesAsJSON(

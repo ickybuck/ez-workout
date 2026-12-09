@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { localDay } from '../lib/localDay';
 import { fetchAllPages, type Page } from '../lib/paging';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -98,7 +99,7 @@ export function useMuscleBalance(timeRange: '30' | '90' | '180' | 'all') {
         // fails does not error — it silently stops filtering.
         if (!exercise || !workout || workout.user_id !== user.id || !workout.end_time) continue;
 
-        const day = (workout.start_time ?? '').slice(0, 10);
+        const day = localDay(workout.start_time);
         if (day) {
           if (!earliest || day < earliest) earliest = day;
           if (!latest || day > latest) latest = day;

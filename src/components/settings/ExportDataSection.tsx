@@ -9,6 +9,7 @@ import {
   exportAsCSV,
 } from '../../lib/workoutExport';
 import { supabase } from '../../lib/supabase';
+import { localDay, localToday } from '../../lib/localDay';
 import { WorkoutTemplate } from '../../types/template';
 import ExportConfirmDialog from '../templates/ExportConfirmDialog';
 import ExerciseResolutionModal from '../templates/ExerciseResolutionModal';
@@ -37,7 +38,7 @@ interface PendingImport {
 
 function getPresetDates(preset: DatePreset): { start: string | null; end: string | null } {
   const now = new Date();
-  const today = now.toISOString().split('T')[0];
+  const today = localToday();
 
   if (preset === 'all') return { start: null, end: null };
 
@@ -46,7 +47,7 @@ function getPresetDates(preset: DatePreset): { start: string | null; end: string
   else if (preset === '90d') start.setDate(start.getDate() - 90);
   else if (preset === '6m') start.setMonth(start.getMonth() - 6);
 
-  return { start: start.toISOString().split('T')[0], end: today };
+  return { start: localDay(start), end: today };
 }
 
 const ExportDataSection: React.FC<ExportDataSectionProps> = ({
