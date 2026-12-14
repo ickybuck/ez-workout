@@ -230,7 +230,9 @@ export type Database = {
           is_compound: boolean | null
           is_plate_loaded: boolean | null
           name: string
+          reps_both_sides: boolean
           updated_at: string | null
+          weight_is_pair: boolean
         }
         Insert: {
           body_part_id?: string | null
@@ -242,7 +244,9 @@ export type Database = {
           is_compound?: boolean | null
           is_plate_loaded?: boolean | null
           name: string
+          reps_both_sides?: boolean
           updated_at?: string | null
+          weight_is_pair?: boolean
         }
         Update: {
           body_part_id?: string | null
@@ -254,7 +258,9 @@ export type Database = {
           is_compound?: boolean | null
           is_plate_loaded?: boolean | null
           name?: string
+          reps_both_sides?: boolean
           updated_at?: string | null
+          weight_is_pair?: boolean
         }
         Relationships: [
           {

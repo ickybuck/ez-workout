@@ -201,7 +201,9 @@ const ActiveWorkout: React.FC = () => {
               description,
               equipment_type:equipment_type_id(*),
               is_compound,
-              is_plate_loaded
+              is_plate_loaded,
+              weight_is_pair,
+              reps_both_sides
             )
           )
         `)
@@ -270,7 +272,9 @@ const ActiveWorkout: React.FC = () => {
             description,
             equipment_type:equipment_type_id(*),
             is_compound,
-            is_plate_loaded
+            is_plate_loaded,
+            weight_is_pair,
+            reps_both_sides
           )
         `);
 
