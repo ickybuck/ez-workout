@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, TrendingUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Info, TrendingUp } from 'lucide-react';
+import { sideNotes } from '../../lib/sideNotes';
 import { ActiveWorkoutExercise } from '../../types/workout';
 import SetProgress from './SetProgress';
 import type { SetOutcomeInput } from '../../lib/stopReason';
@@ -33,6 +34,10 @@ const CurrentExercise: React.FC<CurrentExerciseProps> = ({
   const nextSet = exercise.logs.find((log) => !log.completed);
   const weightUnchanged =
     !!stall && !!nextSet && Math.abs(nextSet.weight - stall.weight) < 0.01;
+
+  // Pair weight / both-sides reps (EZ-59), worked out for the set about to be
+  // done, or the last one once the exercise is finished.
+  const notes = sideNotes(exercise.exercise, nextSet ?? exercise.logs[exercise.logs.length - 1], unit);
 
   return (
     <div className={`bg-surface-raised rounded shadow-sm p-4 ${!isActive ? 'opacity-50' : ''}`}>
@@ -83,6 +88,17 @@ const CurrentExercise: React.FC<CurrentExerciseProps> = ({
                   weight entirely. */}
               {describeCleanStall(stall, (kg) => formatVolume(kg, unit))}
             </p>
+          </div>
+        )}
+
+        {notes.length > 0 && (
+          <div className="mt-2 flex items-start gap-2 rounded-md bg-surface border border-edge px-3 py-2">
+            <Info className="h-4 w-4 text-content-subtle flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-content-muted space-y-0.5">
+              {notes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+            </div>
           </div>
         )}
 

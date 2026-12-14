@@ -31,6 +31,10 @@ export interface ActiveWorkoutExercise {
     };
     is_compound: boolean;
     is_plate_loaded: boolean;
+    /** EZ-42/EZ-59: logged weight is both dumbbells. Absent on workouts saved before it existed. */
+    weight_is_pair?: boolean;
+    /** EZ-42/EZ-59: logged reps count both sides. */
+    reps_both_sides?: boolean;
   };
   logs: ExerciseLog[];
 }
