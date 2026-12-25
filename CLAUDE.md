@@ -28,7 +28,7 @@ The project page's Status line is the short version of where things stand.
    independent and releases shipped from a red build for weeks.
 4. The NAS does not update itself. On TrueNAS:
    `midclt call -j app.pull_images ez-workout '{"redeploy": true}'`, then confirm with
-   `sudo docker inspect ix-ez-workout-ez-workout-1 --format '{{index .Config.Labels "org.opencontainers.image.revision"}}'`.
+   `bash /config/bin/infra-look.sh wtr-max inspect ix-ez-workout-ez-workout-1` (from an OpenCode session; the revision is in its `Labels`).
    Do not trust `app.outdated_docker_images` or `image_updates_available`; both have reported
    "nothing to update" minutes after a fresh push.
 
